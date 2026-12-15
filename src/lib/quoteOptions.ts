@@ -18,6 +18,31 @@ export const SITE_TYPES = [
   "Other",
 ] as const;
 
+// Security ranks follow the Progressive Wage Model ladder, which is what
+// pricing depends on, plus concierge / customer service officers.
+export const OFFICER_RANKS = [
+  { key: "so", label: "Security Officer (SO)" },
+  { key: "sso", label: "Senior Security Officer (SSO)" },
+  { key: "ss", label: "Security Supervisor (SS)" },
+  { key: "sss", label: "Senior Security Supervisor (SSS)" },
+  { key: "cso", label: "Chief Security Officer (CSO)" },
+  { key: "concierge", label: "Concierge / Customer Service Officer" },
+] as const;
+
+export type RankKey = (typeof OFFICER_RANKS)[number]["key"];
+
+/** Sent as the "ranks" field when the customer asks us to recommend. */
+export const RANKS_NOT_SURE = "Not sure – please recommend";
+
+export const MAX_PER_RANK = 99;
+
+/** e.g. "2 × Security Officer (SO), 1 × Security Supervisor (SS)" */
+export function summarizeRanks(counts: Partial<Record<RankKey, number>>) {
+  return OFFICER_RANKS.filter(({ key }) => (counts[key] ?? 0) > 0)
+    .map(({ key, label }) => `${counts[key]} × ${label}`)
+    .join(", ");
+}
+
 export const SHIFT_HOURS = [
   "Day shift (12h)",
   "Night shift (12h)",

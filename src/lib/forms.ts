@@ -72,9 +72,29 @@ function notificationEmails({
   }));
 }
 
-// What the self-heal compares: everything that comes from env vars or code.
+// The plain text of an email body, one entry per paragraph.
+type RichTextNode = { text?: unknown; children?: RichTextNode[] };
+const messageLines = (message: FormEmails[number]["message"]) =>
+  ((message?.root?.children ?? []) as RichTextNode[]).map((p) =>
+    (p.children ?? []).map((c) => (typeof c.text === "string" ? c.text : "")).join(""),
+  );
+
+// What the self-heal compares: everything that comes from env vars or code,
+// so editing the fields or email text here updates forms that already exist.
 const emailSignature = (emails: FormEmails) =>
-  JSON.stringify(emails.map((e) => [e.emailTo, e.emailFrom, e.replyTo ?? null, e.subject]));
+  JSON.stringify(
+    emails.map((e) => [e.emailTo, e.emailFrom, e.replyTo ?? null, e.subject, messageLines(e.message)]),
+  );
+const fieldSignature = (fields: FormFields) =>
+  JSON.stringify(
+    fields.map((f) => [
+      f.blockType,
+      "name" in f ? f.name : null,
+      "label" in f ? (f.label ?? null) : null,
+      "required" in f ? !!f.required : false,
+      "options" in f ? (f.options ?? []).map((o) => o.value) : null,
+    ]),
+  );
 
 async function getOrCreateForm({
   title,
@@ -103,11 +123,17 @@ async function getOrCreateForm({
     // or RESEND_FROM_EMAIL changing later, or a stale value left over from
     // an earlier test - rather than only fixing itself once, the first time
     // the doc happens to be empty.
-    if (emails.length > 0 && emailSignature(doc.emails ?? []) !== emailSignature(emails)) {
+    const emailsDrifted =
+      emails.length > 0 && emailSignature(doc.emails ?? []) !== emailSignature(emails);
+    const fieldsDrifted = fieldSignature(doc.fields ?? []) !== fieldSignature(fields);
+    if (emailsDrifted || fieldsDrifted) {
       await payload.update({
         collection: "forms",
         id: doc.id,
-        data: { emails },
+        data: {
+          ...(emailsDrifted ? { emails } : {}),
+          ...(fieldsDrifted ? { fields } : {}),
+        },
       });
     }
     return doc.id;
@@ -168,7 +194,8 @@ export function getOrCreateQuoteForm(): Promise<number> {
       { blockType: "email", name: "email", label: "Email", required: true, width: 50 },
       { blockType: "text", name: "phone", label: "Phone", required: true, width: 50 },
       { blockType: "select", name: "siteType", label: "Site type", required: true, options: options(SITE_TYPES) },
-      { blockType: "number", name: "officers", label: "No. of officers", required: true },
+      { blockType: "textarea", name: "ranks", label: "Officers by rank", required: true },
+      { blockType: "number", name: "officers", label: "Total officers", required: true },
       { blockType: "select", name: "shiftHours", label: "Shift hours", required: true, options: options(SHIFT_HOURS) },
       { blockType: "select", name: "daysPerWeek", label: "Days per week", required: true, options: options(DAYS_PER_WEEK) },
       { blockType: "text", name: "startDate", label: "Start date", required: true },
@@ -187,7 +214,8 @@ export function getOrCreateQuoteForm(): Promise<number> {
         "Email: {{email}}",
         "Phone: {{phone}}",
         "Site type: {{siteType}}",
-        "No. of officers: {{officers}}",
+        "Officers by rank: {{ranks}}",
+        "Total officers: {{officers}}",
         "Shift hours: {{shiftHours}}",
         "Days per week: {{daysPerWeek}}",
         "Start date: {{startDate}}",
