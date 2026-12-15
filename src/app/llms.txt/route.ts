@@ -38,7 +38,7 @@ export async function GET() {
 
   const body = `# Golden Shield Security Services
 
-> Licensed, technology-driven security company headquartered in Singapore, founded in 2019. Combines trained manpower (guarding, patrol, concierge, VIP protection) with AI-powered surveillance technology (CCTV, access control, AI human/vehicle detection, virtual guard patrolling) and a 24/7 command centre. PLRD-licensed and a Security Association of Singapore member.
+> Licensed, technology-driven security company headquartered in Singapore, founded in 2019. Combines trained manpower (guarding, patrol, concierge, VIP protection) with AI-powered surveillance technology (CCTV, access control, AI human/vehicle detection, virtual guard patrolling) and a 24/7 command centre. PLRD-licensed and a member of Security Association Singapore (SAS).
 
 Key pages:
 - Home: ${SITE_URL}/

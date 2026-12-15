@@ -80,7 +80,7 @@ export default async function AboutPage() {
                 AI-powered systems to make protection more responsive and
                 easier to monitor. Golden Shield is licensed by
                 Singapore&apos;s Police Licensing &amp; Regulatory Department
-                (PLRD) and is a member of the Security Association of
+                (PLRD) and is a member of Security Association
                 Singapore (SAS).
               </p>
               <p>
