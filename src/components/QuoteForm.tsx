@@ -31,6 +31,18 @@ function Field({ label, optional, children }: { label: string; optional?: boolea
   );
 }
 
+function ChevronDownIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true" className={className}>
+      <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// fieldClassName without its top margin, for controls wrapped in a positioned
+// container (the margin moves to the wrapper so the chevron stays centred).
+const fieldWithoutMargin = fieldClassName.replace("mt-1.5 ", "");
+
 function Select({
   name,
   options,
@@ -43,16 +55,26 @@ function Select({
   defaultValue?: string;
 }) {
   return (
-    <select name={name} required={required} defaultValue={defaultValue} className={fieldClassName}>
-      <option value="" disabled={required}>
-        {required ? "Select…" : "—"}
-      </option>
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {option}
+    // The browser's own arrow ignores padding and hugs the edge, so it is
+    // hidden (appearance-none) and replaced with a chevron inset like the text.
+    <div className="relative mt-1.5">
+      <select
+        name={name}
+        required={required}
+        defaultValue={defaultValue}
+        className={`${fieldWithoutMargin} cursor-pointer appearance-none pr-11`}
+      >
+        <option value="" disabled={required}>
+          {required ? "Select…" : "—"}
         </option>
-      ))}
-    </select>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-foreground-muted" />
+    </div>
   );
 }
 
@@ -82,12 +104,17 @@ function RankPicker({
   onCountsChange,
   notSure,
   onNotSureChange,
+  open,
+  onOpenChange,
   showError,
 }: {
   counts: Record<RankKey, number>;
   onCountsChange: (counts: Record<RankKey, number>) => void;
   notSure: boolean;
   onNotSureChange: (notSure: boolean) => void;
+  /** Whether the rank rows are expanded. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   showError: boolean;
 }) {
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
@@ -96,14 +123,9 @@ function RankPicker({
 
   return (
     <div>
-      <div className="flex items-baseline justify-between">
-        <span className={labelClassName}>Officers needed</span>
-        {!notSure && (
-          <span className="text-sm text-foreground-muted">
-            Total: <span className="font-semibold text-foreground">{total}</span>
-          </span>
-        )}
-      </div>
+      <span id="officers-label" className={labelClassName}>
+        Officers needed
+      </span>
 
       {notSure ? (
         <>
@@ -126,7 +148,36 @@ function RankPicker({
         <>
           <input type="hidden" name="ranks" value={summarizeRanks(counts)} />
           <input type="hidden" name="officers" value={total} />
-          <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
+          {/* Collapsed, this reads like the other fields: a summary of what's
+              picked plus the total; expanding shows a stepper per rank. */}
+          <button
+            type="button"
+            id="officers-toggle"
+            onClick={() => onOpenChange(!open)}
+            aria-expanded={open}
+            aria-controls="officer-ranks"
+            aria-labelledby="officers-label officers-toggle"
+            className={`${fieldClassName} flex cursor-pointer items-center justify-between gap-3 text-left`}
+          >
+            <span className={total === 0 ? "text-foreground-muted" : "truncate"}>
+              {total === 0 ? "Select ranks…" : summarizeRanks(counts, { short: true })}
+            </span>
+            <span className="flex shrink-0 items-center gap-3">
+              {total > 0 && (
+                <span className="text-foreground-muted">
+                  Total <span className="font-semibold text-foreground">{total}</span>
+                </span>
+              )}
+              <ChevronDownIcon
+                className={`h-4 w-4 text-foreground-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+              />
+            </span>
+          </button>
+          <ul
+            id="officer-ranks"
+            hidden={!open}
+            className="mt-2 divide-y divide-border rounded-lg border border-border"
+          >
             {OFFICER_RANKS.map(({ key, label }) => (
               <li key={key} className="flex items-center justify-between gap-4 px-4 py-2.5">
                 <span id={`rank-${key}`} className="text-sm text-foreground">
@@ -208,6 +259,7 @@ export function QuoteForm({
   const [counts, setCounts] = useState(emptyCounts);
   const [notSure, setNotSure] = useState(false);
   const [showRankError, setShowRankError] = useState(false);
+  const [ranksOpen, setRanksOpen] = useState(false);
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
   // Native validation covers the other fields; the rank rows need a total
@@ -216,7 +268,8 @@ export function QuoteForm({
     if (!notSure && total === 0) {
       event.preventDefault();
       setShowRankError(true);
-      event.currentTarget.querySelector<HTMLInputElement>('[aria-label^="Number of"]')?.focus();
+      setRanksOpen(true);
+      event.currentTarget.querySelector<HTMLButtonElement>("#officers-toggle")?.focus();
       return;
     }
     void handleSubmit(event);
@@ -274,6 +327,8 @@ export function QuoteForm({
               onCountsChange={setCounts}
               notSure={notSure}
               onNotSureChange={setNotSure}
+              open={ranksOpen}
+              onOpenChange={setRanksOpen}
               showError={showRankError}
             />
             <div className="grid gap-5 sm:grid-cols-2">

@@ -21,12 +21,12 @@ export const SITE_TYPES = [
 // Security ranks follow the Progressive Wage Model ladder, which is what
 // pricing depends on, plus concierge / customer service officers.
 export const OFFICER_RANKS = [
-  { key: "so", label: "Security Officer (SO)" },
-  { key: "sso", label: "Senior Security Officer (SSO)" },
-  { key: "ss", label: "Security Supervisor (SS)" },
-  { key: "sss", label: "Senior Security Supervisor (SSS)" },
-  { key: "cso", label: "Chief Security Officer (CSO)" },
-  { key: "concierge", label: "Concierge / Customer Service Officer" },
+  { key: "so", label: "Security Officer (SO)", short: "SO" },
+  { key: "sso", label: "Senior Security Officer (SSO)", short: "SSO" },
+  { key: "ss", label: "Security Supervisor (SS)", short: "SS" },
+  { key: "sss", label: "Senior Security Supervisor (SSS)", short: "SSS" },
+  { key: "cso", label: "Chief Security Officer (CSO)", short: "CSO" },
+  { key: "concierge", label: "Concierge / Customer Service Officer", short: "Concierge" },
 ] as const;
 
 export type RankKey = (typeof OFFICER_RANKS)[number]["key"];
@@ -36,10 +36,13 @@ export const RANKS_NOT_SURE = "Not sure – please recommend";
 
 export const MAX_PER_RANK = 99;
 
-/** e.g. "2 × Security Officer (SO), 1 × Security Supervisor (SS)" */
-export function summarizeRanks(counts: Partial<Record<RankKey, number>>) {
+/**
+ * e.g. "2 × Security Officer (SO), 1 × Security Supervisor (SS)", or with
+ * `short` "2 × SO, 1 × SS" for tight spaces like the collapsed picker.
+ */
+export function summarizeRanks(counts: Partial<Record<RankKey, number>>, { short = false } = {}) {
   return OFFICER_RANKS.filter(({ key }) => (counts[key] ?? 0) > 0)
-    .map(({ key, label }) => `${counts[key]} × ${label}`)
+    .map((rank) => `${counts[rank.key]} × ${short ? rank.short : rank.label}`)
     .join(", ");
 }
 
