@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { indexNowHooks } from "@/hooks/indexNow";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { slugField } from "@/fields/slug";
 
@@ -14,6 +15,8 @@ export const JobOpenings: CollectionConfig = {
     defaultColumns: ["title", "employmentType", "isOpen"],
     description: "Job listings shown on /careers.",
   },
+  // Tell Bing/IndexNow as soon as a live page changes.
+  hooks: indexNowHooks((doc) => [`/careers/${doc.slug}`, "/careers"]),
   access: {
     read: () => true,
   },

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { indexNowHooks } from "@/hooks/indexNow";
 
 export const FAQs: CollectionConfig = {
   slug: "faqs",
@@ -12,6 +13,8 @@ export const FAQs: CollectionConfig = {
     defaultColumns: ["question", "category"],
     description: "Questions shown on /faq, and on service/product/industry pages they're linked to.",
   },
+  // Tell Bing/IndexNow as soon as a live page changes.
+  hooks: indexNowHooks(() => ["/faq"]),
   access: {
     read: () => true,
   },

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { indexNowHooks } from "@/hooks/indexNow";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { slugField } from "@/fields/slug";
 
@@ -16,6 +17,11 @@ export const Services: CollectionConfig = {
           : `/services/${data.slug}`,
     },
   },
+  // Tell Bing/IndexNow as soon as a live page changes.
+  hooks: indexNowHooks((doc) => {
+    const base = doc.category === "enforcement" ? "/enforcement-and-compliance" : "/services";
+    return [`${base}/${doc.slug}`, base];
+  }),
   access: {
     read: () => true,
   },
