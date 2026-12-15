@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Link } from "next-view-transitions";
 import { Container } from "@/components/Container";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { ContactForm } from "@/components/ContactForm";
@@ -7,7 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PinIcon, PhoneIcon, MailIcon } from "@/components/icons";
 import { companyInfo } from "@/lib/nav";
 import { getPayloadClient } from "@/lib/payload";
-import { getOrCreateContactForm } from "@/lib/getContactForm";
+import { getOrCreateContactForm } from "@/lib/forms";
 import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -80,7 +81,10 @@ export default async function ContactPage() {
             </h2>
             <p className="mt-1 text-sm text-foreground-muted">
               Fill in the details below and we&apos;ll respond within 1
-              business day.
+              business day. Need pricing?{" "}
+              <Link href="/get-a-quote" className="font-medium text-gold hover:underline">
+                Get a quote &rarr;
+              </Link>
             </p>
             <div className="mt-6">
               <ContactForm formId={contactFormId} />

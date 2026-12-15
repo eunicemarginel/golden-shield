@@ -31,7 +31,8 @@ export async function RecentQuoteRequests({ payload }: { payload: Payload }) {
     collection: "form-submissions",
     sort: "-createdAt",
     limit: 5,
-    depth: 0,
+    // depth 1 so each submission's form title is available for the tag.
+    depth: 1,
   });
 
   return (
@@ -72,6 +73,8 @@ export async function RecentQuoteRequests({ payload }: { payload: Payload }) {
             const name = pickField(fields, NAME_KEYS);
             const email = pickField(fields, EMAIL_KEYS);
             const label = name || email || `Submission #${doc.id}`;
+            const formTitle = typeof doc.form === "object" ? doc.form.title : "";
+            const kind = formTitle === "Quote Request" ? "Quote" : "Enquiry";
 
             return (
               <li
@@ -94,6 +97,22 @@ export async function RecentQuoteRequests({ payload }: { payload: Payload }) {
                       whiteSpace: "nowrap",
                     }}
                   >
+                    <span
+                      style={{
+                        display: "inline-block",
+                        marginRight: "0.4rem",
+                        padding: "0 0.4rem",
+                        borderRadius: "999px",
+                        fontSize: "0.7rem",
+                        fontWeight: 600,
+                        verticalAlign: "middle",
+                        background:
+                          kind === "Quote" ? "var(--theme-success-100)" : "var(--theme-elevation-100)",
+                        color: kind === "Quote" ? "var(--theme-success-800)" : "var(--theme-elevation-700)",
+                      }}
+                    >
+                      {kind}
+                    </span>
                     {label}
                   </div>
                   {name && email ? (

@@ -139,8 +139,8 @@ export function Header({ navData }: { navData: NavData }) {
         </nav>
 
         <div className="hidden shrink-0 lg:block">
-          <Button href="/contact-us" variant="secondary" className="text-white">
-            Free Security Assessment
+          <Button href="/get-a-quote" variant="secondary" className="text-white">
+            Get a Quote
           </Button>
         </div>
 
@@ -203,8 +203,8 @@ export function Header({ navData }: { navData: NavData }) {
                 {item.label}
               </Link>
             ))}
-            <Button href="/contact-us" variant="secondary" className="mt-2 text-white">
-              Free Security Assessment
+            <Button href="/get-a-quote" variant="secondary" className="mt-2 text-white">
+              Get a Quote
             </Button>
           </Container>
         </div>

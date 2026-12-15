@@ -15,6 +15,7 @@ const staticRoutes = [
   "/blog",
   "/faq",
   "/contact-us",
+  "/get-a-quote",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

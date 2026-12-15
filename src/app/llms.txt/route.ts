@@ -44,6 +44,7 @@ Key pages:
 - Home: ${SITE_URL}/
 - About: ${SITE_URL}/about
 - Contact: ${SITE_URL}/contact-us
+- Get a quote (site type, officers, shift hours, start date): ${SITE_URL}/get-a-quote
 - FAQ: ${SITE_URL}/faq
 - Careers: ${SITE_URL}/careers
 

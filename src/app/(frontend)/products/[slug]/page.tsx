@@ -94,7 +94,7 @@ export default async function ProductDetailPage({ params }: Args) {
           <p className="mt-2 text-sm text-foreground-muted">
             Request a walkthrough or a quote for your site.
           </p>
-          <Button href="/contact-us" variant="primary" className="mt-4 w-full">
+          <Button href="/get-a-quote" variant="primary" className="mt-4 w-full">
             Request a Quote
           </Button>
           <a

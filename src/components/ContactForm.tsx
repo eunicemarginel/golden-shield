@@ -1,45 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { CheckCircleIcon } from "@/components/icons";
+import { useFormSubmit } from "@/components/useFormSubmit";
 
-type Status = "idle" | "submitting" | "success" | "error";
-
-const fieldClassName =
+export const fieldClassName =
   "mt-1.5 w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-shadow focus:border-gold focus:ring-4 focus:ring-gold/15";
 
 export function ContactForm({ formId }: { formId: number }) {
-  const [status, setStatus] = useState<Status>("idle");
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // Captured before the first await: React nulls out event.currentTarget
-    // once the synchronous part of the handler finishes, so referencing
-    // event.currentTarget after an await throws instead of resetting the
-    // form - which was silently flipping a successful submission to an
-    // error state.
-    const form = event.currentTarget;
-    setStatus("submitting");
-
-    const formData = new FormData(form);
-    const submissionData = Array.from(formData.entries())
-      .filter(([, value]) => typeof value === "string" && value.trim() !== "")
-      .map(([field, value]) => ({ field, value: String(value) }));
-
-    try {
-      const res = await fetch("/api/form-submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ form: formId, submissionData }),
-      });
-      if (!res.ok) throw new Error("Submission failed");
-      setStatus("success");
-      form.reset();
-    } catch {
-      setStatus("error");
-    }
-  }
+  const { status, handleSubmit } = useFormSubmit(formId);
 
   return (
     <AnimatePresence mode="wait">

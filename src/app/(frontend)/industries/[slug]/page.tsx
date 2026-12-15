@@ -14,6 +14,7 @@ import { LivePreviewRefresh } from "@/components/payload/LivePreviewRefresh";
 import { getPayloadClient } from "@/lib/payload";
 import { isPreviewRequest } from "@/lib/preview";
 import { whatsappLink } from "@/lib/nav";
+import { quoteHref } from "@/lib/quoteOptions";
 import { breadcrumbSchema } from "@/lib/schema";
 
 type Args = { params: Promise<{ slug: string }> };
@@ -105,7 +106,7 @@ export default async function IndustryDetailPage({ params }: Args) {
             Tell us about your site and we&apos;ll put together a security
             programme for your sector.
           </p>
-          <Button href="/contact-us" variant="primary" className="mt-4 w-full">
+          <Button href={quoteHref(industry.slug)} variant="primary" className="mt-4 w-full">
             Request a Quote
           </Button>
           <a
