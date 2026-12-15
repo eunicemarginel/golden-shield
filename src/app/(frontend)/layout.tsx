@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { getPayloadClient } from "@/lib/payload";
 import { companyInfo } from "@/lib/nav";
+import { ORG_ID } from "@/lib/schema";
 import "./globals.css";
 
 // Applies to every page in this segment unless a page sets its own value.
@@ -68,9 +69,41 @@ const organizationJsonLd = {
   // LocalBusiness. "ProfessionalService" is the closest real LocalBusiness
   // subtype schema.org defines (there's no dedicated security-company type).
   "@type": "ProfessionalService",
+  "@id": ORG_ID,
   name: "Golden Shield Security Services",
+  alternateName: "Golden Shield",
+  description: SITE_DESCRIPTION,
   image: `${SITE_URL}/brand/gss-logo.png`,
+  logo: `${SITE_URL}/brand/gss-logo.png`,
   url: SITE_URL,
+  // Topics AI assistants and search engines should associate us with.
+  knowsAbout: [
+    "Security guarding services",
+    "Security patrol",
+    "Concierge security",
+    "VIP and executive protection",
+    "AI video surveillance",
+    "CCTV installation and monitoring",
+    "Access control systems",
+    "AI human and vehicle detection",
+    "Virtual guard patrolling",
+    "24/7 security command centre",
+    "Enforcement and compliance services",
+    "Licensed security agency in Singapore",
+  ],
+  hasCredential: {
+    "@type": "EducationalOccupationalCredential",
+    name: "Security Agency Licence",
+    credentialCategory: "license",
+    recognizedBy: {
+      "@type": "GovernmentOrganization",
+      name: "Police Licensing & Regulatory Department (PLRD), Singapore Police Force",
+    },
+  },
+  memberOf: {
+    "@type": "Organization",
+    name: "Security Association Singapore",
+  },
   telephone: "+65 8243 0205",
   email: "info@golden-shield.com.sg",
   address: {
@@ -87,6 +120,16 @@ const organizationJsonLd = {
     companyInfo.social.linkedin,
     companyInfo.googleBusinessUrl,
   ],
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: "Golden Shield Security Services",
+  url: SITE_URL,
+  inLanguage: "en-SG",
+  publisher: { "@id": ORG_ID },
 };
 
 async function getNavData() {
@@ -134,6 +177,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
           />
           <MotionConfig reducedMotion="user">
             <Header navData={navData} />

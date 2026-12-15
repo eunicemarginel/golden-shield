@@ -1,5 +1,9 @@
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.golden-shield.com.sg";
 const ORG_NAME = "Golden Shield Security Services";
+// Matches the "@id" of the organization JSON-LD in the frontend layout, so
+// every Service/BlogPosting/JobPosting node resolves to the same entity.
+export const ORG_ID = `${SITE_URL}/#organization`;
+const orgRef = { "@type": "Organization", "@id": ORG_ID, name: ORG_NAME, url: SITE_URL };
 
 export function serviceSchema({
   name,
@@ -19,11 +23,7 @@ export function serviceSchema({
     description,
     url: `${SITE_URL}${url}`,
     ...(image ? { image } : {}),
-    provider: {
-      "@type": "Organization",
-      name: ORG_NAME,
-      url: SITE_URL,
-    },
+    provider: orgRef,
     areaServed: {
       "@type": "Country",
       name: "Singapore",
@@ -53,16 +53,8 @@ export function articleSchema({
     mainEntityOfPage: `${SITE_URL}${url}`,
     ...(image ? { image } : {}),
     datePublished,
-    author: {
-      "@type": "Organization",
-      name: ORG_NAME,
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: ORG_NAME,
-      url: SITE_URL,
-    },
+    author: orgRef,
+    publisher: orgRef,
   };
 }
 
@@ -93,11 +85,7 @@ export function jobPostingSchema({
     url: `${SITE_URL}${url}`,
     datePosted,
     employmentType: employmentType ? employmentTypeMap[employmentType] : undefined,
-    hiringOrganization: {
-      "@type": "Organization",
-      name: ORG_NAME,
-      sameAs: SITE_URL,
-    },
+    hiringOrganization: { ...orgRef, sameAs: SITE_URL },
     jobLocation: {
       "@type": "Place",
       address: {
